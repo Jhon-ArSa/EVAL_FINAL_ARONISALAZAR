@@ -13,6 +13,16 @@ Base de una aplicación web con backend en Java y Spring Boot, base de datos MyS
 - Node.js 18 o superior y npm.
 - MySQL en ejecución.
 
+En este equipo se instaló Maven localmente en `.tools/apache-maven-3.10.3`. Para usarlo desde una terminal PowerShell abierta en la raíz del proyecto, configura el JDK y añade Maven al `PATH` de esa terminal:
+
+```powershell
+$env:JAVA_HOME = 'C:\Program Files\Java\jdk-22'
+$env:PATH = "$PWD\.tools\apache-maven-3.10.3\bin;$env:JAVA_HOME\bin;$env:PATH"
+mvn -version
+```
+
+Estos cambios de entorno duran solo hasta cerrar la terminal; repítelos en cada terminal nueva donde uses Maven.
+
 ## Preparar la base de datos
 
 En MySQL, ejecuta:

@@ -7,3 +7,6 @@ frontend/dist/
 .env
 .env.*
 !.env.example
+.tools/
+maven.zip
+maven.sha512
