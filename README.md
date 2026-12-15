@@ -99,7 +99,7 @@ $sesion = Invoke-RestMethod -Method Post -Uri http://localhost:8080/login -Conte
 Invoke-RestMethod -Uri http://localhost:8080/api/estado -Headers @{ Authorization = "Bearer $($sesion.token)" }
 ```
 
-La interfaz inicial solo muestra el estado de protección; todavía no incluye formularios de registro o inicio de sesión.
+La interfaz incluye inicio de sesión y cierre de sesión. El token se mantiene en memoria y se pierde al recargar la página. Por ahora no hay formulario de registro: crea el usuario mediante `POST /register` antes de iniciar sesión.
 
 ## Iniciar el frontend
 
