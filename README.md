@@ -33,7 +33,7 @@ USE proyecto_inteligente;
 SOURCE backend/schema.sql;
 ```
 
-Ejecuta `SOURCE` desde el cliente de MySQL iniciado en la raíz del proyecto; también puedes abrir y ejecutar el contenido de `backend/schema.sql` en tu herramienta MySQL. El backend utiliza por defecto `localhost:3306`, el usuario `root` y una contraseña vacía. Puedes cambiar estos valores con las variables de entorno `DB_URL`, `DB_USERNAME` y `DB_PASSWORD`. Debes configurar `JWT_SECRET` con un secreto aleatorio de al menos 32 bytes UTF-8. Por ejemplo, en PowerShell:
+Ejecuta `SOURCE` desde el cliente de MySQL iniciado en la raíz del proyecto; también puedes abrir y ejecutar el contenido de `backend/schema.sql` en tu herramienta MySQL. El backend lee `backend/.env`: configura allí `DB_URL`, `DB_USERNAME` y `DB_PASSWORD` para tu instalación de MySQL. También necesita un `JWT_SECRET` aleatorio de al menos 32 bytes UTF-8. El archivo `.env` contiene datos sensibles y está excluido de Git; utiliza `backend/.env.example` como plantilla si necesitas crear otro. Las variables de entorno del sistema tienen prioridad sobre los valores del archivo. Por ejemplo, en PowerShell:
 
 ```powershell
 $env:DB_USERNAME = "tu_usuario"
