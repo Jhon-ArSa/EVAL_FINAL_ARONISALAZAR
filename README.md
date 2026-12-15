@@ -57,7 +57,34 @@ La API estará disponible en `http://localhost:8080`. MySQL debe estar activo y 
 
 La entidad `Estudiante` se guarda en la tabla `estudiantes`, con ID autogenerado, código, DNI, nombres, apellidos, correo electrónico y carrera profesional. Todos los campos son obligatorios; el código y el DNI son únicos. Se guardan como texto para conservar posibles ceros iniciales. `EstudianteRepository` ofrece las operaciones de `JpaRepository` y consultas por código y DNI.
 
-Si ya tenías la base creada, vuelve a ejecutar `backend/schema.sql` sobre `proyecto_inteligente` para crear la tabla nueva sin borrar las existentes. El repositorio proporciona la capa de persistencia; todavía no hay rutas HTTP para administrar estudiantes.
+Si ya tenías la base creada, vuelve a ejecutar `backend/schema.sql` sobre `proyecto_inteligente` para crear la tabla nueva sin borrar las existentes.
+
+## API de estudiantes
+
+Todas las rutas requieren el encabezado `Authorization: Bearer <token>`, obtenido mediante `POST /login`.
+
+| Método y ruta | Operación | Respuesta exitosa |
+| --- | --- | --- |
+| `GET /students` | Listar estudiantes | 200 y lista JSON |
+| `GET /students/{id}` | Consultar un estudiante | 200 y estudiante JSON |
+| `POST /students` | Registrar un estudiante | 201, estudiante y encabezado `Location` |
+| `PUT /students/{id}` | Reemplazar los datos de un estudiante | 200 y estudiante actualizado |
+| `DELETE /students/{id}` | Eliminar un estudiante | 204 sin contenido |
+
+Para `POST` y `PUT` envía todos los campos en JSON (el ID se genera automáticamente):
+
+```json
+{
+  "codigo": "2026001",
+  "dni": "00123456",
+  "nombres": "Ana",
+  "apellidos": "Pérez",
+  "correoElectronico": "ana@ejemplo.com",
+  "carreraProfesional": "Ingeniería de sistemas"
+}
+```
+
+Los campos son obligatorios. Las solicitudes con datos inválidos responden 400, un código o DNI duplicado responde 409, un ID inexistente responde 404 y una solicitud sin token válido responde 401. Para actualizar, `PUT` requiere el objeto completo.
 
 ## Autenticación
 
