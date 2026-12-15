@@ -75,3 +75,18 @@ footer span { margin: 0 6px; }
 .acciones-panel .boton-principal { width: auto; padding: 0 25px; margin-top: 25px; }
 .exito { color: #25633c; background: #e9f5e9; border-radius: 8px; padding: 12px; font-size: 13px; line-height: 1.5; }
 @media (max-width: 600px) { .barra-panel { padding: 15px 24px; } .usuario-panel > span { display: none; } .contenido-panel { padding-top: 28px; } .encabezado-panel { margin-top: 35px; } .rejilla-campos { grid-template-columns: 1fr; } .acciones-panel .boton-principal { width: 100%; } }
+.tabla-panel { margin-top: 28px; background: #fff; border: 1px solid #e6ece6; border-radius: 15px; box-shadow: 0 12px 35px #21462f08; overflow: hidden; }
+.encabezado-lista { padding: 30px clamp(24px, 4vw, 40px); display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.encabezado-lista h2 { font: 700 18px 'Manrope', sans-serif; letter-spacing: -.3px; margin: 8px 0 0; }
+.encabezado-lista p { color: #94a198; font-size: 12px; margin-top: 7px; }
+.contador { background: #edf5e9; color: #4d7955; padding: 8px 12px; border-radius: 30px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.tabla-desplazable { overflow-x: auto; }
+.tabla-panel table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; }
+.tabla-panel th { background: #f7faf7; color: #85978a; font-size: 10px; letter-spacing: .5px; text-transform: uppercase; white-space: nowrap; }
+.tabla-panel th, .tabla-panel td { padding: 16px 18px; border-top: 1px solid #edf1ed; }
+.tabla-panel td { color: #718078; white-space: nowrap; }
+.tabla-panel .codigo-tabla { color: #4b7657; font-weight: 700; }
+.tabla-panel .nombre-tabla { color: #263e33; font-weight: 700; }
+.estado-lista { padding: 8px 32px 32px; color: #718078; font-size: 13px; }
+.reintentar { margin-top: 12px; }
+@media (max-width: 600px) { .encabezado-lista { align-items: flex-start; flex-direction: column; } }
