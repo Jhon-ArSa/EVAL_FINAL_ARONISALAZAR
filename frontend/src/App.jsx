@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import RegistroEstudiante from './RegistroEstudiante.jsx'
 
 export default function App() {
   const [correo, setCorreo] = useState('')
@@ -37,6 +38,10 @@ export default function App() {
     }
   }
 
+  if (sesion) {
+    return <RegistroEstudiante sesion={sesion} cerrarSesion={() => { setSesion(null); setCorreo(''); setError('') }} />
+  }
+
   return (
     <main className="pagina">
       <section className="presentacion" aria-label="Bienvenida">
@@ -53,15 +58,6 @@ export default function App() {
       <section className="acceso" aria-label="Acceso a la plataforma">
         <div className="marca marca-movil"><span className="marca-icono" aria-hidden="true">✦</span> Campus<span>360</span></div>
         <div className="tarjeta">
-          {sesion ? (
-            <div className="bienvenida">
-              <div className="icono-acceso" aria-hidden="true">✓</div>
-              <span className="sobretexto">SESIÓN INICIADA</span>
-              <h2>¡Bienvenido!</h2>
-              <p>Has ingresado correctamente con <strong>{sesion.correo}</strong>.</p>
-              <button className="boton-principal" type="button" onClick={() => { setSesion(null); setCorreo(''); setError('') }}>Cerrar sesión <span aria-hidden="true">→</span></button>
-            </div>
-          ) : (
             <>
               <div className="icono-acceso" aria-hidden="true">↗</div>
               <span className="sobretexto">QUÉ GUSTO VERTE DE NUEVO</span>
@@ -77,7 +73,6 @@ export default function App() {
               </form>
               <p className="ayuda">¿Necesitas acceso? <strong>Contacta al administrador.</strong></p>
             </>
-          )}
         </div>
         <footer>© {new Date().getFullYear()} Campus360 <span>·</span> Tu camino, más claro.</footer>
       </section>
