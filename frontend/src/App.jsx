@@ -7,12 +7,13 @@ export default function App() {
     const controller = new AbortController()
     fetch('/api/estado', { signal: controller.signal })
       .then((respuesta) => {
-        if (!respuesta.ok) throw new Error('Error en la respuesta')
+        if (respuesta.status === 401) throw new Error('La API está protegida; inicia sesión para acceder.')
+        if (!respuesta.ok) throw new Error('No se pudo conectar con el backend.')
         return respuesta.json()
       })
       .then((datos) => setEstado(datos.mensaje))
       .catch((error) => {
-        if (error.name !== 'AbortError') setEstado('No se pudo conectar con el backend.')
+        if (error.name !== 'AbortError') setEstado(error.message)
       })
     return () => controller.abort()
   }, [])

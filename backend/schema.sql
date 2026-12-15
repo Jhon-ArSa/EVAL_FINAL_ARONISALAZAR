@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS usuarios (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(254) NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    CONSTRAINT uk_usuarios_email UNIQUE (email)
+);
