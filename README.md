@@ -1,19 +1,76 @@
-# Proyecto inteligente
+# Campus360 — Gestión de estudiantes
 
-Base de una aplicación web con backend en Java y Spring Boot, base de datos MySQL y frontend en React, HTML y CSS. La funcionalidad inteligente se podrá definir e integrar más adelante.
+ESTUDIANTE : ARONI SALZAR Jhon Edison 
 
-## Estructura
 
-- `backend/`: API REST con Spring Boot y acceso a MySQL mediante JPA.
-- `frontend/`: interfaz React con Vite y CSS.
+Aplicación web para registrar y administrar estudiantes. Tiene una API REST con autenticación JWT, una base de datos MySQL y una interfaz adaptable para escritorio y dispositivos móviles.
+
+**Autor:** Aroni Salazar Jhon Edison
+
+## Funcionalidades
+
+- Inicio y cierre de sesión con correo y contraseña.
+- Autenticación de las solicitudes mediante JWT.
+- Registro, consulta, edición y eliminación de estudiantes.
+- Validación de campos y control de códigos y DNI duplicados.
+- Persistencia de usuarios y estudiantes en MySQL.
+- Interfaz adaptable que conserva la sesión al recargar la página.
+
+La aplicación es una base para una futura web inteligente; todavía no incluye funciones de inteligencia artificial.
+
+## Tecnologías
+
+| Capa | Herramientas |
+| --- | --- |
+| Backend | Java, Spring Boot, Spring Security, Spring Data JPA, Maven |
+| Base de datos | MySQL |
+| Frontend | React, Vite, HTML y CSS |
+| Comunicación | API REST, JSON y `fetch` |
+| Autenticación | JWT con firma HS256 y contraseñas cifradas con BCrypt |
+
+## Estructura del proyecto
+
+```text
+parcial/
+├── backend/
+│   ├── src/main/java/com/proyectointeligente/
+│   │   ├── controller/       # Ruta de estado
+│   │   ├── estudiante/       # Entidad, repositorio y API de estudiantes
+│   │   ├── security/         # Registro, inicio de sesión y seguridad JWT
+│   │   └── user/             # Entidad y repositorio de usuarios
+│   ├── src/main/resources/application.properties
+│   ├── src/test/             # Pruebas del backend
+│   ├── .env.example          # Plantilla de configuración
+│   ├── schema.sql            # Tablas de MySQL
+│   └── pom.xml               # Dependencias Maven
+├── frontend/
+│   ├── src/                  # Componentes React, estilos y sesión
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js        # Servidor de desarrollo y proxy a la API
+└── README.md
+```
 
 ## Requisitos
 
-- JDK 17 o superior y Maven 3.6.3 o superior.
+- JDK 17 o superior.
+- Maven 3.6.3 o superior.
 - Node.js 18 o superior y npm.
-- MySQL en ejecución.
+- MySQL instalado y en ejecución.
 
-En este equipo se instaló Maven localmente en `.tools/apache-maven-3.10.3`. Para usarlo desde una terminal PowerShell abierta en la raíz del proyecto, configura el JDK y añade Maven al `PATH` de esa terminal:
+Puedes comprobar las versiones desde una terminal:
+
+```powershell
+java -version
+javac -version
+mvn -version
+node -v
+npm -v
+```
+
+### Maven local en este equipo
+
+En este entorno Maven se instaló en `.tools/apache-maven-3.10.3`. Si `mvn` no se reconoce, desde la raíz del proyecto ejecuta:
 
 ```powershell
 $env:JAVA_HOME = 'C:\Program Files\Java\jdk-22'
@@ -21,57 +78,131 @@ $env:PATH = "$PWD\.tools\apache-maven-3.10.3\bin;$env:JAVA_HOME\bin;$env:PATH"
 mvn -version
 ```
 
-Estos cambios de entorno duran solo hasta cerrar la terminal; repítelos en cada terminal nueva donde uses Maven.
+Estas variables solo aplican a la terminal actual. La carpeta `.tools` no se incluye en Git; en otro equipo instala Maven y ajusta `JAVA_HOME` a la ubicación de su JDK.
 
-## Preparar la base de datos
+## Configuración inicial
 
-En MySQL, ejecuta:
+### 1. Crear la base de datos
+
+Ejecuta en MySQL:
 
 ```sql
-CREATE DATABASE proyecto_inteligente CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS proyecto_inteligente
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE proyecto_inteligente;
+```
+
+Luego ejecuta el contenido de `backend/schema.sql` sobre esa base. Desde el cliente de línea de comandos MySQL abierto en la raíz del proyecto puedes utilizar:
+
+```sql
 SOURCE backend/schema.sql;
 ```
 
-Ejecuta `SOURCE` desde el cliente de MySQL iniciado en la raíz del proyecto; también puedes abrir y ejecutar el contenido de `backend/schema.sql` en tu herramienta MySQL. El backend lee `backend/.env`: configura allí `DB_URL`, `DB_USERNAME` y `DB_PASSWORD` para tu instalación de MySQL. También necesita un `JWT_SECRET` aleatorio de al menos 32 bytes UTF-8. El archivo `.env` contiene datos sensibles y está excluido de Git; utiliza `backend/.env.example` como plantilla si necesitas crear otro. Las variables de entorno del sistema tienen prioridad sobre los valores del archivo. Por ejemplo, en PowerShell:
+El script crea las tablas `usuarios` y `estudiantes` si aún no existen. No modifica tablas existentes. Spring Data JPA valida el esquema al iniciar; no crea ni actualiza las tablas automáticamente.
+
+### 2. Configurar el backend
+
+Crea `backend/.env` a partir de `backend/.env.example` y cambia los valores según tu instalación. En PowerShell, desde la raíz:
 
 ```powershell
-$env:DB_USERNAME = "tu_usuario"
-$env:DB_PASSWORD = "tu_contraseña"
-$env:DB_URL = "jdbc:mysql://localhost:3306/proyecto_inteligente?useSSL=false&serverTimezone=UTC"
-$env:JWT_SECRET = "reemplaza-esto-por-un-secreto-largo-y-aleatorio"
+Copy-Item backend/.env.example backend/.env -NoClobber
 ```
 
-## Iniciar el backend
+Si ya tienes un archivo `.env` configurado, consérvalo. Edita sus valores:
 
-En una terminal, desde la raíz del proyecto:
+```properties
+DB_URL=jdbc:mysql://localhost:3306/proyecto_inteligente?useSSL=false&serverTimezone=UTC
+DB_USERNAME=tu_usuario_mysql
+DB_PASSWORD=tu_contraseña_mysql
+JWT_SECRET=REEMPLAZA_ESTE_VALOR_POR_UN_SECRETO_ALEATORIO
+JWT_EXPIRATION_SECONDS=3600
+```
+
+`JWT_SECRET` debe tener al menos 32 bytes UTF-8 y ser una clave aleatoria propia. Para generar una desde PowerShell:
+
+```powershell
+$bytes = New-Object byte[] 48
+$generador = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$generador.GetBytes($bytes)
+$generador.Dispose()
+[Convert]::ToBase64String($bytes)
+```
+
+Copia el resultado en `JWT_SECRET`. No compartas el secreto ni subas `.env` a Git. Las variables de entorno del sistema pueden sobrescribir los valores del archivo. La configuración predeterminada de la URL está pensada para desarrollo local; ajusta la conexión y TLS para el entorno de despliegue.
+
+### 3. Iniciar el backend
+
+En una terminal con Java y Maven configurados:
 
 ```powershell
 cd backend
 mvn spring-boot:run
 ```
 
-La API estará disponible en `http://localhost:8080`. MySQL debe estar activo y la base creada para que el backend arranque. JPA está configurado para validar el esquema, sin modificarlo automáticamente.
+La API se ejecuta por defecto en `http://localhost:8080`. Mantén la terminal abierta. MySQL, la base y las tablas deben estar disponibles antes de iniciar el backend.
 
-## Persistencia de estudiantes
+### 4. Iniciar el frontend
 
-La entidad `Estudiante` se guarda en la tabla `estudiantes`, con ID autogenerado, código, DNI, nombres, apellidos, correo electrónico y carrera profesional. Todos los campos son obligatorios; el código y el DNI son únicos. Se guardan como texto para conservar posibles ceros iniciales. `EstudianteRepository` ofrece las operaciones de `JpaRepository` y consultas por código y DNI.
+En otra terminal, desde la raíz del proyecto:
 
-Si ya tenías la base creada, vuelve a ejecutar `backend/schema.sql` sobre `proyecto_inteligente` para crear la tabla nueva sin borrar las existentes.
+```powershell
+cd frontend
+npm install
+npm run dev
+```
 
-## API de estudiantes
+Abre la dirección que indique Vite, normalmente `http://localhost:5173`. En desarrollo, Vite envía las rutas `/api`, `/register`, `/login` y `/students` al backend en `http://localhost:8080`. Para un despliegue de producción es necesario configurar el servidor o proxy que atienda esas rutas.
 
-Todas las rutas requieren el encabezado `Authorization: Bearer <token>`, obtenido mediante `POST /login`.
+## Usuarios e inicio de sesión
 
-| Método y ruta | Operación | Respuesta exitosa |
-| --- | --- | --- |
-| `GET /students` | Listar estudiantes | 200 y lista JSON |
-| `GET /students/{id}` | Consultar un estudiante | 200 y estudiante JSON |
-| `POST /students` | Registrar un estudiante | 201, estudiante y encabezado `Location` |
-| `PUT /students/{id}` | Reemplazar los datos de un estudiante | 200 y estudiante actualizado |
-| `DELETE /students/{id}` | Eliminar un estudiante | 204 sin contenido |
+Los usuarios de acceso son distintos de los estudiantes. Primero registra un usuario mediante la API; después podrás usar ese correo y contraseña en la pantalla de inicio de sesión. Todavía no hay un formulario de registro de usuarios.
 
-Para `POST` y `PUT` envía todos los campos en JSON (el ID se genera automáticamente):
+Ejemplo en PowerShell con el backend en ejecución:
+
+```powershell
+$datosUsuario = @{ email = 'persona@ejemplo.com'; password = 'clave-segura-123' } | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri http://localhost:8080/register -ContentType 'application/json' -Body $datosUsuario
+$sesion = Invoke-RestMethod -Method Post -Uri http://localhost:8080/login -ContentType 'application/json' -Body $datosUsuario
+$cabeceras = @{ Authorization = "Bearer $($sesion.token)" }
+Invoke-RestMethod -Uri http://localhost:8080/api/estado -Headers $cabeceras
+```
+
+El correo se guarda en minúsculas y debe ser único. La contraseña requiere de 8 a 72 caracteres y un máximo de 72 bytes UTF-8. El inicio de sesión devuelve `token`, `tipo` y `expiraEn` en segundos. El token dura una hora por defecto; puedes modificar ese tiempo con `JWT_EXPIRATION_SECONDS`.
+
+El frontend guarda el token en `localStorage` y lo elimina al cerrar sesión o cuando vence. En producción se debe proteger la aplicación frente a XSS, ya que los scripts de la página pueden acceder a `localStorage`. Una cookie `HttpOnly` segura es una alternativa que requeriría cambios en el backend. Usa HTTPS en producción.
+
+## API REST
+
+### Autenticación
+
+| Método | Ruta | Acceso | Descripción |
+| --- | --- | --- | --- |
+| POST | `/register` | Público | Registra un usuario; responde 201 si se crea. |
+| POST | `/login` | Público | Autentica un usuario y devuelve un JWT. |
+| GET | `/api/estado` | JWT | Comprueba que la API responda. |
+
+Para `/register` y `/login`, envía un cuerpo JSON como este:
+
+```json
+{
+  "email": "persona@ejemplo.com",
+  "password": "clave-segura-123"
+}
+```
+
+Un registro duplicado responde 409 y las credenciales incorrectas responden 401. Para las rutas protegidas envía `Authorization: Bearer <token>`.
+
+### Estudiantes
+
+| Método | Ruta | Operación | Respuesta exitosa |
+| --- | --- | --- | --- |
+| GET | `/students` | Lista los estudiantes. | 200 y una lista JSON. |
+| GET | `/students/{id}` | Consulta un estudiante. | 200 y el estudiante. |
+| POST | `/students` | Registra un estudiante. | 201, el estudiante y `Location`. |
+| PUT | `/students/{id}` | Reemplaza los datos de un estudiante. | 200 y el estudiante actualizado. |
+| DELETE | `/students/{id}` | Elimina un estudiante. | 204 sin contenido. |
+
+Todas requieren JWT. Para `POST` y `PUT` envía todos los campos siguientes; el servidor genera el ID:
 
 ```json
 {
@@ -84,31 +215,40 @@ Para `POST` y `PUT` envía todos los campos en JSON (el ID se genera automática
 }
 ```
 
-Los campos son obligatorios. Las solicitudes con datos inválidos responden 400, un código o DNI duplicado responde 409, un ID inexistente responde 404 y una solicitud sin token válido responde 401. Para actualizar, `PUT` requiere el objeto completo.
+Todos los campos son obligatorios; el código y el DNI son únicos. Ambos se almacenan como texto para conservar ceros iniciales. Los datos inválidos responden 400, un token ausente o inválido responde 401, un ID inexistente responde 404 y un código o DNI duplicado responde 409.
 
-## Autenticación
-
-Las rutas `POST /register` y `POST /login` son públicas. El resto requiere `Authorization: Bearer <token>`. El registro recibe correo y contraseña de 8 a 72 caracteres (máximo 72 bytes UTF-8); el correo es único y se guarda en minúsculas. Las contraseñas se almacenan con BCrypt. Un correo ya registrado devuelve 409; las credenciales incorrectas, 401. El token firmado con HS256 dura una hora por defecto; configura `JWT_EXPIRATION_SECONDS` para cambiarlo. Mantén `JWT_SECRET` fuera del código y utiliza HTTPS en producción.
-
-Ejemplo en PowerShell, con el backend iniciado:
+Con `$cabeceras` configurada en el ejemplo de inicio de sesión, puedes consultar la lista con:
 
 ```powershell
-$datos = @{ email = 'persona@ejemplo.com'; password = 'clave-segura-123' } | ConvertTo-Json
-Invoke-RestMethod -Method Post -Uri http://localhost:8080/register -ContentType 'application/json' -Body $datos
-$sesion = Invoke-RestMethod -Method Post -Uri http://localhost:8080/login -ContentType 'application/json' -Body $datos
-Invoke-RestMethod -Uri http://localhost:8080/api/estado -Headers @{ Authorization = "Bearer $($sesion.token)" }
+Invoke-RestMethod -Uri http://localhost:8080/students -Headers $cabeceras
 ```
 
-La interfaz incluye inicio de sesión y cierre de sesión. El token se mantiene en memoria y se pierde al recargar la página. Por ahora no hay formulario de registro: crea el usuario mediante `POST /register` antes de iniciar sesión.
+## Pruebas y compilación
 
-## Iniciar el frontend
+Para ejecutar las pruebas del backend:
 
-En otra terminal:
+```powershell
+cd backend
+mvn test
+```
+
+Las pruebas existentes comprueban, con dependencias simuladas, la seguridad de las rutas y el comportamiento del controlador de estudiantes. No sustituyen una prueba de integración completa con MySQL.
+
+Para generar la versión de producción del frontend:
 
 ```powershell
 cd frontend
 npm install
-npm run dev
+npm run build
 ```
 
-Abre la dirección que muestre Vite (normalmente `http://localhost:5173`). Durante el desarrollo, Vite redirige las peticiones `/api` al backend en el puerto 8080.
+El resultado se genera en `frontend/dist/`.
+
+## Solución de problemas
+
+- **`mvn` no se reconoce:** instala Maven o configura el Maven local y el JDK como se explica arriba.
+- **El backend no inicia por la base de datos:** comprueba que MySQL esté activo, que exista `proyecto_inteligente`, que hayas ejecutado `schema.sql` y que los datos de `backend/.env` sean correctos.
+- **Falta `JWT_SECRET`:** crea el archivo `backend/.env` y configura una clave de al menos 32 bytes.
+- **Error 401:** inicia sesión de nuevo y utiliza el token recibido en el encabezado `Authorization`.
+- **No se puede conectar desde el frontend:** comprueba que el backend esté en el puerto 8080 y que Vite esté en ejecución.
+- **Código o DNI duplicado:** utiliza valores que no estén registrados previamente.
