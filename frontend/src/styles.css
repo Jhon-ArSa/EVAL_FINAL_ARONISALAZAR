@@ -90,3 +90,10 @@ footer span { margin: 0 6px; }
 .estado-lista { padding: 8px 32px 32px; color: #718078; font-size: 13px; }
 .reintentar { margin-top: 12px; }
 @media (max-width: 600px) { .encabezado-lista { align-items: flex-start; flex-direction: column; } }
+.acciones-panel { gap: 12px; align-items: end; }
+.cancelar-edicion { height: 53px; padding: 0 22px; background: white; border: 1px solid #dce6dd; border-radius: 9px; color: #42634c; font-size: 13px; font-weight: 700; }
+.acciones-tabla { display: flex; gap: 8px; }
+.acciones-tabla button { padding: 7px 10px; color: #37664a; background: #edf5ec; border: 0; border-radius: 6px; font-size: 11px; font-weight: 700; }
+.acciones-tabla button.eliminar { color: #9a4545; background: #fdf0ef; }
+.acciones-tabla button:disabled, .cancelar-edicion:disabled { opacity: .5; cursor: wait; }
+.mensaje-tabla { padding: 0 clamp(24px, 4vw, 40px) 20px; }
