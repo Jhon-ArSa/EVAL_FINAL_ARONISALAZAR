@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { solicitudAutenticada } from './sesion.js'
 
 const inicial = { codigo: '', dni: '', nombres: '', apellidos: '', correoElectronico: '', carreraProfesional: '' }
 const campos = [
@@ -10,7 +11,7 @@ const campos = [
   { nombre: 'carreraProfesional', etiqueta: 'Carrera profesional', ejemplo: 'Ej. Ingeniería de sistemas', max: 150 },
 ]
 
-export default function RegistroEstudiante({ sesion, cerrarSesion }) {
+export default function RegistroEstudiante({ sesion, cerrarSesion, sesionVencida }) {
   const [datos, setDatos] = useState(inicial)
   const [cargando, setCargando] = useState(false)
   const [mensaje, setMensaje] = useState(null)
@@ -41,11 +42,10 @@ export default function RegistroEstudiante({ sesion, cerrarSesion }) {
     setEliminandoId(estudiante.id)
     setMensajeTabla(null)
     try {
-      const respuesta = await fetch(`/students/${estudiante.id}`, {
+      const respuesta = await solicitudAutenticada(`/students/${estudiante.id}`, sesion.token, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${sesion.token}` },
       })
-      if (respuesta.status === 401) throw new Error('Tu sesión ha vencido. Cierra sesión y vuelve a ingresar.')
+      if (respuesta.status === 401) { sesionVencida(); return }
       if (respuesta.status === 404) {
         setActualizacion((valor) => valor + 1)
         throw new Error('El estudiante ya no existe. Se actualizará la lista.')
@@ -67,11 +67,10 @@ export default function RegistroEstudiante({ sesion, cerrarSesion }) {
       setCargandoLista(true)
       setErrorLista('')
       try {
-        const respuesta = await fetch('/students', {
-          headers: { Authorization: `Bearer ${sesion.token}` },
+        const respuesta = await solicitudAutenticada('/students', sesion.token, {
           signal: controller.signal,
         })
-        if (respuesta.status === 401) throw new Error('Tu sesión ha vencido. Cierra sesión y vuelve a ingresar.')
+        if (respuesta.status === 401) { sesionVencida(); return }
         if (!respuesta.ok) throw new Error('No fue posible cargar los estudiantes.')
         const lista = await respuesta.json()
         if (!Array.isArray(lista)) throw new Error('La respuesta del servidor no es válida.')
@@ -96,13 +95,13 @@ export default function RegistroEstudiante({ sesion, cerrarSesion }) {
     setMensaje(null)
     setCargando(true)
     try {
-      const respuesta = await fetch(editandoId === null ? '/students' : `/students/${editandoId}`, {
+      const respuesta = await solicitudAutenticada(editandoId === null ? '/students' : `/students/${editandoId}`, sesion.token, {
         method: editandoId === null ? 'POST' : 'PUT',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${sesion.token}` },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(limpio),
       })
       if (respuesta.status === 401) {
-        setMensaje({ tipo: 'error', texto: 'Tu sesión ha vencido. Cierra sesión y vuelve a ingresar.' })
+        sesionVencida()
       } else if (respuesta.status === 409) {
         setMensaje({ tipo: 'error', texto: 'El código o el DNI ya está registrado. Verifica los datos.' })
       } else if (respuesta.status === 400) {
@@ -155,7 +154,7 @@ export default function RegistroEstudiante({ sesion, cerrarSesion }) {
           {cargandoLista ? <p className="estado-lista" role="status">Cargando estudiantes...</p> : errorLista ? (
             <div className="estado-lista"><p className="error" role="alert">{errorLista}</p><button className="cerrar-sesion reintentar" type="button" onClick={() => setActualizacion((valor) => valor + 1)}>Reintentar</button></div>
           ) : estudiantes.length === 0 ? <p className="estado-lista">Todavía no hay estudiantes registrados.</p> : (
-            <div className="tabla-desplazable"><table><thead><tr><th scope="col">Código</th><th scope="col">DNI</th><th scope="col">Estudiante</th><th scope="col">Correo electrónico</th><th scope="col">Carrera profesional</th><th scope="col">Acciones</th></tr></thead><tbody>{estudiantes.map((estudiante) => <tr key={estudiante.id}><td className="codigo-tabla">{estudiante.codigo}</td><td>{estudiante.dni}</td><td className="nombre-tabla">{estudiante.nombres} {estudiante.apellidos}</td><td>{estudiante.correoElectronico}</td><td>{estudiante.carreraProfesional}</td><td><div className="acciones-tabla"><button type="button" disabled={cargando || eliminandoId !== null} aria-label={`Editar a ${estudiante.nombres} ${estudiante.apellidos}`} onClick={() => editar(estudiante)}>Editar</button><button type="button" className="eliminar" disabled={cargando || eliminandoId !== null} aria-label={`Eliminar a ${estudiante.nombres} ${estudiante.apellidos}`} onClick={() => eliminar(estudiante)}>{eliminandoId === estudiante.id ? 'Eliminando...' : 'Eliminar'}</button></div></td></tr>)}</tbody></table></div>
+            <div className="tabla-desplazable"><table><thead><tr><th scope="col">Código</th><th scope="col">DNI</th><th scope="col">Estudiante</th><th scope="col">Correo electrónico</th><th scope="col">Carrera profesional</th><th scope="col">Acciones</th></tr></thead><tbody>{estudiantes.map((estudiante) => <tr key={estudiante.id}><td data-label="Código" className="codigo-tabla">{estudiante.codigo}</td><td data-label="DNI">{estudiante.dni}</td><td data-label="Estudiante" className="nombre-tabla">{estudiante.nombres} {estudiante.apellidos}</td><td data-label="Correo electrónico">{estudiante.correoElectronico}</td><td data-label="Carrera profesional">{estudiante.carreraProfesional}</td><td data-label="Acciones"><div className="acciones-tabla"><button type="button" disabled={cargando || eliminandoId !== null} aria-label={`Editar a ${estudiante.nombres} ${estudiante.apellidos}`} onClick={() => editar(estudiante)}>Editar</button><button type="button" className="eliminar" disabled={cargando || eliminandoId !== null} aria-label={`Eliminar a ${estudiante.nombres} ${estudiante.apellidos}`} onClick={() => eliminar(estudiante)}>{eliminandoId === estudiante.id ? 'Eliminando...' : 'Eliminar'}</button></div></td></tr>)}</tbody></table></div>
           )}
         </section>
       </div>

@@ -97,3 +97,25 @@ footer span { margin: 0 6px; }
 .acciones-tabla button.eliminar { color: #9a4545; background: #fdf0ef; }
 .acciones-tabla button:disabled, .cancelar-edicion:disabled { opacity: .5; cursor: wait; }
 .mensaje-tabla { padding: 0 clamp(24px, 4vw, 40px) 20px; }
+/* El área de trabajo se extiende por toda la pantalla. */
+html, body, #root { min-height: 100%; width: 100%; }
+.contenido-panel { width: 100%; max-width: none; margin: 0; padding: 36px clamp(20px, 4vw, 64px) 72px; }
+.formulario-panel, .tabla-panel { border: 0; border-radius: 0; box-shadow: none; }
+.formulario-panel { padding: clamp(20px, 3vw, 36px) 0; background: transparent; }
+.tabla-panel { overflow: visible; background: transparent; }
+.encabezado-lista { padding: 26px 0; }
+.mensaje-tabla { padding: 0 0 20px; }
+.tabla-panel table { table-layout: auto; }
+.tabla-panel td { white-space: normal; overflow-wrap: anywhere; }
+.tabla-panel th { white-space: normal; }
+@media (min-width: 1100px) { .rejilla-campos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .tabla-desplazable { overflow: visible; }
+  .tabla-panel table, .tabla-panel tbody, .tabla-panel tr, .tabla-panel td { display: block; width: 100%; }
+  .tabla-panel thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .tabla-panel tr { padding: 14px 0; border-top: 1px solid #dce6dd; }
+  .tabla-panel td { display: grid; grid-template-columns: minmax(110px, 35%) minmax(0, 1fr); gap: 12px; border: 0; padding: 7px 0; line-height: 1.5; }
+  .tabla-panel td::before { content: attr(data-label); color: #778c7d; font-size: 11px; font-weight: 700; }
+  .acciones-tabla { flex-wrap: wrap; }
+}
+@media (max-width: 400px) { .acciones-panel { flex-wrap: wrap; } .cancelar-edicion { width: 100%; margin-top: 16px; } .acciones-panel .boton-principal { margin-top: 12px; } }

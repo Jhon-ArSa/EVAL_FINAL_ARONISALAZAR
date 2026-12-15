@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import RegistroEstudiante from './RegistroEstudiante.jsx'
+import { borrarSesion, guardarSesion, leerSesion } from './sesion.js'
 
 export default function App() {
   const [correo, setCorreo] = useState('')
@@ -7,7 +8,35 @@ export default function App() {
   const [mostrar, setMostrar] = useState(false)
   const [cargando, setCargando] = useState(false)
   const [error, setError] = useState('')
-  const [sesion, setSesion] = useState(null)
+  const [sesion, setSesion] = useState(leerSesion)
+
+  function cerrarSesion(vencida = false) {
+    borrarSesion()
+    setSesion(null)
+    setCorreo('')
+    setContrasena('')
+    setError(vencida ? 'Tu sesión ha vencido. Inicia sesión de nuevo.' : '')
+  }
+
+  useEffect(() => {
+    if (!sesion) return
+    let temporizador
+    const comprobarVencimiento = () => {
+      const tiempo = sesion.venceEn - Date.now()
+      if (tiempo <= 0) cerrarSesion(true)
+      else temporizador = setTimeout(comprobarVencimiento, Math.min(tiempo, 2147483647))
+    }
+    comprobarVencimiento()
+    return () => clearTimeout(temporizador)
+  }, [sesion])
+
+  useEffect(() => {
+    const sincronizar = (evento) => {
+      if (evento.key === 'campus360_sesion' || evento.key === null) setSesion(leerSesion())
+    }
+    window.addEventListener('storage', sincronizar)
+    return () => window.removeEventListener('storage', sincronizar)
+  }, [])
 
   async function iniciarSesion(evento) {
     evento.preventDefault()
@@ -28,8 +57,15 @@ export default function App() {
         return
       }
       const datos = await respuesta.json()
-      if (!datos.token) throw new Error('Respuesta sin token')
-      setSesion({ token: datos.token, correo: correo.trim() })
+      if (!datos.token || !Number.isFinite(datos.expiraEn) || datos.expiraEn <= 0) throw new Error('Respuesta sin token válido')
+      const nuevaSesion = { token: datos.token, correo: correo.trim(), venceEn: Date.now() + datos.expiraEn * 1000 }
+      try {
+        guardarSesion(nuevaSesion)
+      } catch {
+        setError('No se pudo guardar la sesión en este navegador. Comprueba que el almacenamiento esté habilitado.')
+        return
+      }
+      setSesion(nuevaSesion)
       setContrasena('')
     } catch {
       setError('No pudimos conectar con el servidor. Inténtalo más tarde.')
@@ -39,7 +75,7 @@ export default function App() {
   }
 
   if (sesion) {
-    return <RegistroEstudiante sesion={sesion} cerrarSesion={() => { setSesion(null); setCorreo(''); setError('') }} />
+    return <RegistroEstudiante sesion={sesion} cerrarSesion={() => cerrarSesion()} sesionVencida={() => cerrarSesion(true)} />
   }
 
   return (
