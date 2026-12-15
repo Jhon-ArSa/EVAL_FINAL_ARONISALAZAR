@@ -28,6 +28,7 @@ Ejecuta `SOURCE` desde el cliente de MySQL iniciado en la raíz del proyecto; ta
 ```powershell
 $env:DB_USERNAME = "tu_usuario"
 $env:DB_PASSWORD = "tu_contraseña"
+$env:DB_URL = "jdbc:mysql://localhost:3306/proyecto_inteligente?useSSL=false&serverTimezone=UTC"
 $env:JWT_SECRET = "reemplaza-esto-por-un-secreto-largo-y-aleatorio"
 ```
 
@@ -41,6 +42,12 @@ mvn spring-boot:run
 ```
 
 La API estará disponible en `http://localhost:8080`. MySQL debe estar activo y la base creada para que el backend arranque. JPA está configurado para validar el esquema, sin modificarlo automáticamente.
+
+## Persistencia de estudiantes
+
+La entidad `Estudiante` se guarda en la tabla `estudiantes`, con ID autogenerado, código, DNI, nombres, apellidos, correo electrónico y carrera profesional. Todos los campos son obligatorios; el código y el DNI son únicos. Se guardan como texto para conservar posibles ceros iniciales. `EstudianteRepository` ofrece las operaciones de `JpaRepository` y consultas por código y DNI.
+
+Si ya tenías la base creada, vuelve a ejecutar `backend/schema.sql` sobre `proyecto_inteligente` para crear la tabla nueva sin borrar las existentes. El repositorio proporciona la capa de persistencia; todavía no hay rutas HTTP para administrar estudiantes.
 
 ## Autenticación
 
